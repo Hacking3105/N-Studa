@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Nô Studa</string>
+    <string name="app_tagline">Ecossistema Cognitivo &amp; Estudo Offline-First</string>
+    <string name="developer_credit">Developed by Ramalho Mauricio Sané</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_study">Estudo</string>
+    <string name="nav_practice">Treino</string>
+    <string name="nav_chat">Tutor IA</string>
+    <string name="nav_schedule">Agenda</string>
+    <string name="nav_settings">Definições</string>
+</resources>

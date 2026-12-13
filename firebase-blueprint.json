@@ -1,0 +1,161 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Progresso de gamificação, preferências e configuração de tutoria do utilizador.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID do proprietário." },
+        "displayName": { "type": "string", "description": "Nome público de exibição." },
+        "xp": { "type": "integer", "description": "Pontos de experiência acumulados." },
+        "streakDays": { "type": "integer", "description": "Dias consecutivos de estudo." },
+        "completedPomodoros": { "type": "integer", "description": "Total de ciclos Pomodoro concluídos." },
+        "completedQuizzes": { "type": "integer", "description": "Total de quizzes concluídos." },
+        "reviewedFlashcards": { "type": "integer", "description": "Total de flashcards revistos." },
+        "totalStudyMinutes": { "type": "integer", "description": "Minutos totais investidos." },
+        "darkMode": { "type": "boolean", "description": "Preferência de tema escuro." },
+        "offlineEconomyMode": { "type": "boolean", "description": "Modo economia de dados offline-first." },
+        "customTutorNote": { "type": "string", "description": "Instrução personalizada opcional para o Tutor IA." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp do servidor (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp do servidor (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "xp", "streakDays", "completedPomodoros", "completedQuizzes", "reviewedFlashcards", "totalStudyMinutes", "darkMode", "offlineEconomyMode", "createdAt", "updatedAt"]
+    },
+    "CloudManual": {
+      "title": "CloudManual",
+      "description": "Manual ou apontamento estruturado pela IA sincronizado na nuvem.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "localId": { "type": "integer" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "rawContent": { "type": "string" },
+        "summaryJson": { "type": "string" },
+        "mindMapJson": { "type": "string" },
+        "quizJson": { "type": "string" },
+        "examJson": { "type": "string" },
+        "youtubeJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "localId", "title", "subject", "sourceType", "rawContent", "summaryJson", "mindMapJson", "quizJson", "examJson", "youtubeJson", "createdAt", "updatedAt"]
+    },
+    "CloudFlashcard": {
+      "title": "CloudFlashcard",
+      "description": "Flashcard Anki com estado SM-2 sincronizado por utilizador.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "manualDocId": { "type": "string" },
+        "front": { "type": "string" },
+        "back": { "type": "string" },
+        "repetitions": { "type": "integer" },
+        "intervalDays": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "nextReviewAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "manualDocId", "front", "back", "repetitions", "intervalDays", "easeFactor", "nextReviewAtMillis", "createdAt", "updatedAt"]
+    },
+    "CloudSchedule": {
+      "title": "CloudSchedule",
+      "description": "Aula semanal no horário universitário do utilizador.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "room": { "type": "string" },
+        "professor": { "type": "string" },
+        "dayOfWeek": { "type": "integer" },
+        "startHour": { "type": "integer" },
+        "startMinute": { "type": "integer" },
+        "endHour": { "type": "integer" },
+        "endMinute": { "type": "integer" },
+        "lastClassTopics": { "type": "string" },
+        "notifyBeforeMinutes": { "type": "integer" },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "room", "professor", "dayOfWeek", "startHour", "startMinute", "endHour", "endMinute", "lastClassTopics", "notifyBeforeMinutes", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "CloudDeadline": {
+      "title": "CloudDeadline",
+      "description": "Prova, trabalho ou entrega académica.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "type": { "type": "string" },
+        "dueTimestampMillis": { "type": "integer" },
+        "difficulty": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "type", "dueTimestampMillis", "difficulty", "completed", "createdAt", "updatedAt"]
+    },
+    "CloudUpgradeNote": {
+      "title": "CloudUpgradeNote",
+      "description": "Histórico de pedidos de upgrade por prompt guardados pelo utilizador.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "promptText": { "type": "string" },
+        "status": { "type": "string", "enum": ["saved", "applied"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appVersion", "promptText", "status", "createdAt", "updatedAt"]
+    },
+    "ReleaseInfo": {
+      "title": "ReleaseInfo",
+      "description": "Metadados da build publicada no Firebase App Distribution para aviso de atualização.",
+      "type": "object",
+      "properties": {
+        "latestVersionCode": { "type": "integer" },
+        "latestVersionName": { "type": "string" },
+        "releaseNotes": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "channel": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["latestVersionCode", "latestVersionName", "releaseNotes", "downloadUrl"]
+    }
+  },
+  "firestore": {
+    "/config/release_info": {
+      "schema": { "$ref": "#/entities/ReleaseInfo" },
+      "description": "Documento único de leitura pública autenticada com a última build publicada no Firebase App Distribution."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil e estatísticas de estudo do utilizador."
+    },
+    "/users/{userId}/manuals/{manualId}": {
+      "schema": { "$ref": "#/entities/CloudManual" },
+      "description": "Manuais e pacotes de estudo guardados na nuvem."
+    },
+    "/users/{userId}/flashcards/{flashcardId}": {
+      "schema": { "$ref": "#/entities/CloudFlashcard" },
+      "description": "Cartões Anki sincronizados do utilizador."
+    },
+    "/users/{userId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/CloudSchedule" },
+      "description": "Horário semanal universitário do utilizador."
+    },
+    "/users/{userId}/deadlines/{deadlineId}": {
+      "schema": { "$ref": "#/entities/CloudDeadline" },
+      "description": "Avaliações e prazos do utilizador."
+    },
+    "/users/{userId}/upgrade_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/CloudUpgradeNote" },
+      "description": "Pedidos de evolução/upgrade por prompt guardados na nuvem."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Nô Studa",
+  "description": "Plataforma offline-first de tutoria cognitiva com IA, estudo de manuais, mapas mentais, flashcards Anki, quizzes e gestão académica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything not explicitly allowed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 36500 &&
+             data.completedPomodoros is int && data.completedPomodoros >= 0 && data.completedPomodoros <= 1000000 &&
+             data.completedQuizzes is int && data.completedQuizzes >= 0 && data.completedQuizzes <= 1000000 &&
+             data.reviewedFlashcards is int && data.reviewedFlashcards >= 0 && data.reviewedFlashcards <= 1000000 &&
+             data.totalStudyMinutes is int && data.totalStudyMinutes >= 0 && data.totalStudyMinutes <= 10000000 &&
+             data.darkMode is bool &&
+             data.offlineEconomyMode is bool &&
+             (!('customTutorNote' in data) || (data.customTutorNote is string && data.customTutorNote.size() <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudManual(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.localId is int && data.localId >= 0 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 120 &&
+             data.sourceType is string && data.sourceType.size() >= 1 && data.sourceType.size() <= 40 &&
+             data.rawContent is string && data.rawContent.size() <= 35000 &&
+             data.summaryJson is string && data.summaryJson.size() <= 60000 &&
+             data.mindMapJson is string && data.mindMapJson.size() <= 60000 &&
+             data.quizJson is string && data.quizJson.size() <= 60000 &&
+             data.examJson is string && data.examJson.size() <= 60000 &&
+             data.youtubeJson is string && data.youtubeJson.size() <= 25000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudFlashcard(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.manualDocId is string && data.manualDocId.size() >= 1 && data.manualDocId.size() <= 128 &&
+             data.front is string && data.front.size() >= 1 && data.front.size() <= 1000 &&
+             data.back is string && data.back.size() >= 1 && data.back.size() <= 2000 &&
+             data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 10000 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 36500 &&
+             data.easeFactor is number && data.easeFactor >= 1.0 && data.easeFactor <= 5.0 &&
+             data.nextReviewAtMillis is int && data.nextReviewAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudSchedule(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 120 &&
+             data.room is string && data.room.size() <= 60 &&
+             data.professor is string && data.professor.size() <= 120 &&
+             data.dayOfWeek is int && data.dayOfWeek >= 1 && data.dayOfWeek <= 7 &&
+             data.startHour is int && data.startHour >= 0 && data.startHour <= 23 &&
+             data.startMinute is int && data.startMinute >= 0 && data.startMinute <= 59 &&
+             data.endHour is int && data.endHour >= 0 && data.endHour <= 23 &&
+             data.endMinute is int && data.endMinute >= 0 && data.endMinute <= 59 &&
+             data.lastClassTopics is string && data.lastClassTopics.size() <= 1000 &&
+             data.notifyBeforeMinutes is int && data.notifyBeforeMinutes >= 0 && data.notifyBeforeMinutes <= 120 &&
+             data.notificationsEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudDeadline(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 120 &&
+             data.type is string && data.type.size() >= 1 && data.type.size() <= 40 &&
+             data.dueTimestampMillis is int && data.dueTimestampMillis >= 0 &&
+             data.difficulty is string && data.difficulty.size() >= 1 && data.difficulty.size() <= 30 &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUpgradeNote(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 20 &&
+             data.promptText is string && data.promptText.size() >= 1 && data.promptText.size() <= 4000 &&
+             data.status is string && data.status in ['saved', 'applied'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /config/release_info {
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'xp', 'streakDays', 'completedPomodoros', 'completedQuizzes', 'reviewedFlashcards', 'totalStudyMinutes', 'darkMode', 'offlineEconomyMode', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'xp', 'streakDays', 'completedPomodoros', 'completedQuizzes', 'reviewedFlashcards', 'totalStudyMinutes', 'darkMode', 'offlineEconomyMode', 'customTutorNote', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'xp', 'streakDays', 'completedPomodoros', 'completedQuizzes', 'reviewedFlashcards', 'totalStudyMinutes', 'darkMode', 'offlineEconomyMode', 'customTutorNote', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /manuals/{manualId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(manualId);
+        allow create: if isOwner(userId) && isValidId(manualId) &&
+          incoming().keys().hasAll(['userId', 'localId', 'title', 'subject', 'sourceType', 'rawContent', 'summaryJson', 'mindMapJson', 'quizJson', 'examJson', 'youtubeJson', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'localId', 'title', 'subject', 'sourceType', 'rawContent', 'summaryJson', 'mindMapJson', 'quizJson', 'examJson', 'youtubeJson', 'createdAt', 'updatedAt']) &&
+          isValidCloudManual(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(manualId) &&
+          isValidCloudManual(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['localId', 'title', 'subject', 'sourceType', 'rawContent', 'summaryJson', 'mindMapJson', 'quizJson', 'examJson', 'youtubeJson', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(manualId);
+      }
+
+      match /flashcards/{flashcardId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(flashcardId);
+        allow create: if isOwner(userId) && isValidId(flashcardId) &&
+          incoming().keys().hasAll(['userId', 'manualDocId', 'front', 'back', 'repetitions', 'intervalDays', 'easeFactor', 'nextReviewAtMillis', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'manualDocId', 'front', 'back', 'repetitions', 'intervalDays', 'easeFactor', 'nextReviewAtMillis', 'createdAt', 'updatedAt']) &&
+          isValidCloudFlashcard(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(flashcardId) &&
+          isValidCloudFlashcard(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['manualDocId', 'front', 'back', 'repetitions', 'intervalDays', 'easeFactor', 'nextReviewAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(flashcardId);
+      }
+
+      match /schedules/{scheduleId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(scheduleId);
+        allow create: if isOwner(userId) && isValidId(scheduleId) &&
+          incoming().keys().hasAll(['userId', 'subject', 'room', 'professor', 'dayOfWeek', 'startHour', 'startMinute', 'endHour', 'endMinute', 'lastClassTopics', 'notifyBeforeMinutes', 'notificationsEnabled', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'subject', 'room', 'professor', 'dayOfWeek', 'startHour', 'startMinute', 'endHour', 'endMinute', 'lastClassTopics', 'notifyBeforeMinutes', 'notificationsEnabled', 'createdAt', 'updatedAt']) &&
+          isValidCloudSchedule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(scheduleId) &&
+          isValidCloudSchedule(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'room', 'professor', 'dayOfWeek', 'startHour', 'startMinute', 'endHour', 'endMinute', 'lastClassTopics', 'notifyBeforeMinutes', 'notificationsEnabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(scheduleId);
+      }
+
+      match /deadlines/{deadlineId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(deadlineId);
+        allow create: if isOwner(userId) && isValidId(deadlineId) &&
+          incoming().keys().hasAll(['userId', 'title', 'subject', 'type', 'dueTimestampMillis', 'difficulty', 'completed', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'subject', 'type', 'dueTimestampMillis', 'difficulty', 'completed', 'createdAt', 'updatedAt']) &&
+          isValidCloudDeadline(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(deadlineId) &&
+          isValidCloudDeadline(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'type', 'dueTimestampMillis', 'difficulty', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(deadlineId);
+      }
+
+      match /upgrade_requests/{requestId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(requestId);
+        allow create: if isOwner(userId) && isValidId(requestId) &&
+          incoming().keys().hasAll(['userId', 'appVersion', 'promptText', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'appVersion', 'promptText', 'status', 'createdAt', 'updatedAt']) &&
+          isValidUpgradeNote(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(requestId) &&
+          isValidUpgradeNote(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['appVersion', 'promptText', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(requestId);
+      }
+    }
+  }
+}
